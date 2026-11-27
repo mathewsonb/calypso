@@ -1,4 +1,4 @@
-# calypso
+# Calypso - Classic Northwestern Sailing Yacht
 Holds code and resources for the Calypso profile website.
 
 Repository Directory Structure
