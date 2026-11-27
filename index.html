@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S/V Calypso — 46' Hans Christian Sloop</title>
+  
+  <!-- Nautical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="#hero" class="brand">S/V CALYPSO</a>
+      <nav>
+        <a href="#story">The Vessel</a>
+        <a href="#voyages">PNW Voyages</a>
+        <a href="#pedigree">Maintenance & Gallery</a>
+        <a href="#documents">Survey & Docs</a>
+        <a href="#inquire" class="btn-nav">Inquire</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. Hero Section with Entrance Animation -->
+  <section id="hero" class="hero-section">
+    <div class="hero-bg-wrapper">
+      <!-- Replace with high-res photo of Calypso approaching under sail -->
+      <img src="assets/hero/calypso-hero.jpg" alt="S/V Calypso 46' Hans Christian Sloop" class="hero-ship-anim" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content fade-up-delayed">
+      <p class="eyebrow">46' Hans Christian Sloop • Blue-Water Proven</p>
+      <h1>Calypso</h1>
+      <p class="hero-summary">
+        Built for serious offshore passages and Pacific Northwest cruising. Featuring a protected stern wheelhouse, 
+        hand-crafted teak and holly joinery, and a proven track record from Puget Sound to Alaska.
+      </p>
+      <a href="#story" class="scroll-cue">Explore Her Story ↓</a>
+    </div>
+  </section>
+
+  <!-- 2. Narrative & Specifications -->
+  <section id="story" class="section container">
+    <div class="two-col">
+      <div class="narrative-text">
+        <h2>Built for Heavy Weather & Distant Horizons</h2>
+        <p>
+          Designed with the unmistakable lines of a classic Hans Christian, <em>Calypso</em> pairs a sea-kindly, 
+          full-keel-inspired underbody with the security of a spacious stern wheelhouse. Whether beating into 
+          steep chop in Queen Charlotte Strait or ghosting through mist-shrouded fjords, she tracks like she is on rails.
+        </p>
+        <p>
+          Below decks, rich teak, holly cabin soles, and solid brass hardware create a warm, traditional sanctuary. 
+          Configured to comfortably sleep two to four on extended passages, she features two private heads (fore and aft), 
+          generous tankage, and an onboard watermaker for true self-sufficiency.
+        </p>
+      </div>
+      <div class="specs-card">
+        <h3>Principal Dimensions & Systems</h3>
+        <ul class="specs-list">
+          <li><span>Model</span> <strong>46' Hans Christian Sloop</strong></li>
+          <li><span>Helm</span> <strong>Enclosed Stern Wheelhouse + Cockpit</strong></li>
+          <li><span>Decks</span> <strong>Partial Teak (Cleaned & Maintained)</strong></li>
+          <li><span>Accommodations</span> <strong>Sleeps 2–4 | 2 Heads (Fore & Aft)</strong></li>
+          <li><span>Interior</span> <strong>Teak, Holly & Solid Brass</strong></li>
+          <li><span>Autonomy</span> <strong>High-Capacity Fuel/Water + Watermaker</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive PNW Voyage Map (Olympia to Alaska) -->
+  <section id="voyages" class="section bg-slate">
+    <div class="container">
+      <div class="section-header">
+        <h2>Logbook: Olympia to Alaska</h2>
+        <p>Click any waypoint along the Inside Passage to view photographs and log notes from that voyage.</p>
+      </div>
+      <div id="pnw-map" class="map-frame"></div>
+    </div>
+  </section>
+
+  <!-- 4. Transparent Maintenance & Brightwork Gallery -->
+  <section id="pedigree" class="section container">
+    <div class="section-header">
+      <h2>Beneath the Varnish: Maintenance & Systems</h2>
+      <p>Serious buyers look in the bilge first. Filter through her mechanical upkeep, bottom work, and brightwork.</p>
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">All</button>
+        <button class="tab-btn" data-filter="mechanical">Engine & Shaft</button>
+        <button class="tab-btn" data-filter="hull">Bottom & Hull</button>
+        <button class="tab-btn" data-filter="interior">Brightwork & Wheelhouse</button>
+      </div>
+    </div>
+
+    <div class="gallery-grid" id="maintenance-gallery">
+      <!-- Example Gallery Items (Duplicate and update image paths) -->
+      <figure class="gallery-item" data-category="hull">
+        <img src="assets/maintenance/bottom-paint.jpg" alt="Freshly painted bottom and prop" loading="lazy">
+        <figcaption><strong>Haul-Out & Bottom Paint:</strong> Fresh ablative coat, inspected rudder shoe, and serviced cutlass bearing.</figcaption>
+      </figure>
+      <figure class="gallery-item" data-category="mechanical">
+        <img src="assets/maintenance/engine-room.jpg" alt="Clean engine bay and shaft coupling" loading="lazy">
+        <figcaption><strong>Propulsion & Shaft:</strong> Clean bilges, aligned shaft coupling, and meticulously logged service intervals.</figcaption>
+      </figure>
+      <figure class="gallery-item" data-category="interior">
+        <img src="assets/maintenance/wheelhouse.jpg" alt="Stern wheelhouse and brass instruments" loading="lazy">
+        <figcaption><strong>Stern Wheelhouse:</strong> All-weather visibility with full navigation suite and classic brass instrumentation.</figcaption>
+      </figure>
+      <figure class="gallery-item" data-category="interior">
+        <img src="assets/maintenance/brightwork.jpg" alt="Freshly varnished teak caprail" loading="lazy">
+        <figcaption><strong>Brightwork & Teak:</strong> Multi-coat UV varnish on caprails and well-cared-for partial teak decks.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. Documents, Survey & Sistership Video -->
+  <section id="documents" class="section bg-slate">
+    <div class="container two-col">
+      <div>
+        <h2>Ship's Papers & Survey</h2>
+        <p>Transparency is central to this sale. Review <em>Calypso</em>'s recent marine survey, equipment inventory, and maintenance logs directly.</p>
+        <div class="doc-list">
+          <a href="assets/docs/Calypso_Marine_Survey.pdf" target="_blank" class="doc-card">
+            <span class="doc-icon">📄</span>
+            <div>
+              <strong>Most Recent Marine Survey (PDF)</strong>
+              <small>Full hull, rigging, and systems valuation & findings</small>
+            </div>
+          </a>
+          <a href="assets/docs/Calypso_Maintenance_Log.pdf" target="_blank" class="doc-card">
+            <span class="doc-icon">🔧</span>
+            <div>
+              <strong>Maintenance & Upgrade Ledger (PDF)</strong>
+              <small>Engine hours, haul-out dates, watermaker service</small>
+            </div>
+          </a>
+          <a href="assets/docs/Calypso_Full_Inventory.pdf" target="_blank" class="doc-card">
+            <span class="doc-icon">📋</span>
+            <div>
+              <strong>Complete Vessel Inventory & Tankage (PDF)</strong>
+              <small>Sails, ground tackle, electronics, and spares</small>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2>Under Sail: Sistership Footage</h2>
+        <p>See how a 46' Hans Christian carries her canvas and handles heavy swell underway.</p>
+        <div class="video-wrapper">
+          <!-- Replace VIDEO_ID with a specific YouTube video ID of a 46' Hans Christian -->
+          <iframe 
+            src="https://www.youtube.com/embed/VIDEO_ID" 
+            title="46 Hans Christian Underway" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Serious Buyer Inquiry Form -->
+  <section id="inquire" class="section container">
+    <div class="form-container">
+      <h2>Inquire About S/V Calypso</h2>
+      <p><em>Calypso</em> is offered privately to serious buyers. Reach out to request full-resolution survey files, schedule a showing, or speak directly with her owner.</p>
+      
+      <!-- Replace YOUR_FORM_ID with your free Formspree or Web3Forms endpoint -->
+      <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" class="inquiry-form">
+        <div class="form-row">
+          <label>
+            Your Name
+            <input type="text" name="name" required placeholder="Capt. Jane Doe">
+          </label>
+          <label>
+            Email Address
+            <input type="email" name="email" required placeholder="jane@example.com">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Home Port / Location
+            <input type="text" name="location" placeholder="Seattle, WA">
+          </label>
+          <label>
+            Interest Type
+            <select name="interest">
+              <option value="viewing">Schedule an In-Person Viewing</option>
+              <option value="survey">Discuss Survey / Maintenance Records</option>
+              <option value="general">General Questions / Offer Inquiry</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Sailing Background & Questions
+          <textarea name="message" rows="5" required placeholder="Tell us a bit about your cruising plans and any specific questions about Calypso..."></textarea>
+        </label>
+        <button type="submit" class="btn-primary">Send Inquiry to Owner</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Voyage Slideshow Modal -->
+  <div id="voyage-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-modal" class="close-btn">&times;</button>
+      <h3 id="modal-title">Voyage Title</h3>
+      <p id="modal-desc" class="modal-subtitle"></p>
+      <div class="slideshow-stage">
+        <button id="prev-slide" class="slide-nav">&#10094;</button>
+        <img id="slide-image" src="" alt="Voyage photo" />
+        <button id="next-slide" class="slide-nav">&#10095;</button>
+      </div>
+      <p id="slide-caption" class="slide-caption"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
