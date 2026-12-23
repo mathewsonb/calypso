@@ -183,8 +183,17 @@
       <p><em>Calypso</em> is offered privately in Tacoma, WA to serious buyers. Reach out to request full-resolution survey files, schedule a showing, or speak directly with her owner.</p>
       
       <!-- Replace YOUR_FORM_ID with your free Formspree or Web3Forms endpoint -->
-      <form action="https://api.web3forms.com/submit" method="POST" class="inquiry-form">
+      <form id="calypso-inquiry-form" action="https://api.web3forms.com/submit" method="POST" class="inquiry-form">
         <input type="hidden" name="access_key" value="ff3d12b0-a5a0-43eb-81d6-a3a303b77cce">
+        <input type="hidden" name="subject" value="New Buyer Inquiry — S/V Calypso">
+        <input type="hidden" name="from_name" value="S/V Calypso Website">
+
+        <!-- Honeypot spam protection (keep hidden) -->
+        <input type="checkbox" name="botcheck" style="display: none;">
+
+        <!-- Optional: uncomment and set your URL if you prefer a full-page redirect instead of inline JS -->
+        <!-- <input type="hidden" name="redirect" value="https://yourdomain.com/thanks.html"> -->
+
         <div class="form-row">
           <label>
             Your Name
@@ -214,6 +223,7 @@
           <textarea name="message" rows="5" required placeholder="Tell us a bit about your cruising plans and any specific questions about Calypso..."></textarea>
         </label>
         <button type="submit" class="btn-primary">Send Inquiry to Owner</button>
+        <p id="inquiry-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
