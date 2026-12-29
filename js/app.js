@@ -1,14 +1,37 @@
 // 1. Initialize Interactive Leaflet Map
 const map = L.map('pnw-map', { scrollWheelZoom: false }).setView([49.5, -124.5], 6);
 
-// Base ocean/topographic layer + OpenSeaMap nautical seamarks overlay
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CARTO'
-}).addTo(map);
+// Base Map Options (No API key required)
+const esriTopo = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+  { attribution: 'Tiles &copy; Esri' }
+);
 
-L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenSeaMap'
-}).addTo(map);
+const openStreetMap = L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { attribution: '&copy; OpenStreetMap contributors' }
+);
+
+// Nautical Seamarks Overlay
+const seamarks = L.tileLayer(
+  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+  { attribution: '&copy; OpenSeaMap' }
+);
+
+// Default active layers on page load
+esriTopo.addTo(map);
+seamarks.addTo(map);
+
+// Layer switcher control in the top-right corner of the map
+L.control.layers(
+  {
+    'Esri World Topo': esriTopo,
+    'OpenStreetMap': openStreetMap
+  },
+  {
+    'Nautical Seamarks (OpenSeaMap)': seamarks
+  }
+).addTo(map);
 
 // 2. Photo Modal Elements (reusing your existing HTML modal)
 const modal = document.getElementById('voyage-modal');
