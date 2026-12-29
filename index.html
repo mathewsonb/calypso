@@ -23,6 +23,7 @@
       <nav>
         <a href="#story">The Vessel</a>
         <a href="#voyages">PNW Voyages</a>
+        <a href="#walkaround">Walkaround</a>
         <a href="#pedigree">Maintenance & Gallery</a>
         <a href="#documents">Survey & Docs</a>
         <a href="#inquire" class="btn-nav">Inquire</a>
@@ -83,7 +84,7 @@
     </div>
   </section>
 
-  <!-- 3. Interactive PNW Voyage Map (Olympia to Alaska) -->
+  <!-- 3a. Interactive PNW Voyage Map (Olympia to Alaska) -->
   <section id="voyages" class="section bg-slate">
     <div class="container">
       <div class="section-header">
@@ -91,6 +92,41 @@
         <p>Click any waypoint along the Inside Passage to view photographs and log notes from that voyage.</p>
       </div>
       <div id="pnw-map" class="map-frame"></div>
+    </div>
+  </section>
+
+  <!-- 3b. Buyer Walkaround Slideshow -->
+  <section id="walkaround" class="section bg-slate">
+    <div class="container">
+      <div class="section-header">
+        <h2>Walkaround: Cockpit, Decks & Below</h2>
+        <p>Step aboard for a tour of <em>Calypso</em>'s stern wheelhouse, teak decks, saloon, and systems—updated as new clips and photos arrive.</p>
+        <div class="filter-tabs" role="tablist" aria-label="Walkaround categories">
+          <button type="button" class="tab-btn active" data-walk-filter="all">All</button>
+          <button type="button" class="tab-btn" data-walk-filter="wheelhouse">Wheelhouse & Cockpit</button>
+          <button type="button" class="tab-btn" data-walk-filter="interior">Interior & Galley</button>
+          <button type="button" class="tab-btn" data-walk-filter="decks">Decks & Rigging</button>
+          <button type="button" class="tab-btn" data-walk-filter="video">Video</button>
+        </div>
+      </div>
+
+      <div class="walkaround-viewer" tabindex="0" aria-label="Walkaround media slideshow">
+        <div class="walkaround-stage">
+          <button type="button" id="walk-prev" class="walk-nav walk-prev" aria-label="Previous walkaround item">&#10094;</button>
+          <div id="walk-media-slot" class="walk-media-slot"></div>
+          <button type="button" id="walk-next" class="walk-nav walk-next" aria-label="Next walkaround item">&#10095;</button>
+        </div>
+
+        <div class="walkaround-meta">
+          <div class="walkaround-heading">
+            <span id="walk-counter" class="walk-counter">1 / 1</span>
+            <h3 id="walk-title"></h3>
+          </div>
+          <p id="walk-caption" class="walk-caption"></p>
+        </div>
+
+        <div id="walk-thumbs" class="walk-thumbs" aria-label="Walkaround thumbnails"></div>
+      </div>
     </div>
   </section>
 
