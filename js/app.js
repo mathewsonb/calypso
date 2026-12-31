@@ -1,5 +1,5 @@
-// 1. Initialize Interactive Leaflet Map
-const map = L.map('pnw-map', { scrollWheelZoom: false }).setView([49.5, -124.5], 6);
+// 1. Initialize Interactive Leaflet Map (vertical 4:7 Puget Sound -> BC corridor)
+const map = L.map('pnw-map', { scrollWheelZoom: false }).setView([48.8, -123.3], 7);
 
 const esriTopo = L.tileLayer(
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
@@ -17,162 +17,82 @@ const seamarks = L.tileLayer(
 );
 
 const photoLayer = L.layerGroup();
-const tripRoutesLayer = L.layerGroup();
 
 esriTopo.addTo(map);
 seamarks.addTo(map);
-tripRoutesLayer.addTo(map);
 photoLayer.addTo(map);
 
-L.control.layers(
-  {
-    'Esri World Topo': esriTopo,
-    'OpenStreetMap': openStreetMap
-  },
-  {
-    'Trip Routes (Day-by-Day)': tripRoutesLayer,
-    'Photo Waypoints': photoLayer,
-    'Nautical Seamarks (OpenSeaMap)': seamarks
-  }
-).addTo(map);
-
-// 2. Modal Elements (reusing your existing HTML modal)
-const modal = document.getElementById('voyage-modal');
-const modalTitle = document.getElementById('modal-title');
-const modalDesc = document.getElementById('modal-desc');
-const slideImg = document.getElementById('slide-image');
-const slideCaption = document.getElementById('slide-caption');
-const prevBtn = document.getElementById('prev-slide');
-const nextBtn = document.getElementById('next-slide');
-const closeBtn = document.getElementById('close-modal');
-const stageEl = modal?.querySelector('.slideshow-stage');
-
-let placeholderEl = stageEl?.querySelector('.modal-placeholder');
-if (stageEl && !placeholderEl) {
-  placeholderEl = document.createElement('div');
-  placeholderEl.className = 'modal-placeholder hidden';
-  stageEl.appendChild(placeholderEl);
-}
-
-if (prevBtn) prevBtn.style.display = 'none';
-if (nextBtn) nextBtn.style.display = 'none';
-
-function showModalImage(src, altText) {
-  placeholderEl?.classList.add('hidden');
-  slideImg.classList.remove('hidden');
-  slideImg.alt = altText;
-  slideImg.onerror = () => {
-    slideImg.classList.add('hidden');
-    if (placeholderEl) {
-      placeholderEl.innerHTML = `<strong>Photo Placeholder</strong><span>${src}</span>`;
-      placeholderEl.classList.remove('hidden');
-    }
-  };
-  slideImg.src = src;
-}
-
-function openPhotoModal(point) {
-  if (!modal) return;
-  modalTitle.textContent = `Voyage Photo (${point.year})`;
-  modalDesc.textContent = `${point.coords[0].toFixed(4)}°, ${point.coords[1].toFixed(4)}°`;
-  slideCaption.textContent = point.filename;
-  showModalImage(point.img, `${point.filename} (${point.year})`);
-  modal.classList.remove('hidden');
-}
-
-function openTripDayModal(trip, dayObj) {
-  if (!modal) return;
-  const hrs = trip.engineHoursEnd != null
-    ? ` • Engine hrs: ${trip.engineHoursStart ?? '?'}–${trip.engineHoursEnd}`
-    : (trip.engineHoursStart != null ? ` • Engine hrs: ${trip.engineHoursStart}` : '');
-  modalTitle.textContent = `Trip ${trip.tripId}: ${trip.title} — Day ${dayObj.day}`;
-  modalDesc.textContent = `${trip.startDate} • Crew: ${trip.crewCount} • ${dayObj.coords[0].toFixed(4)}°, ${dayObj.coords[1].toFixed(4)}°${hrs}`;
-  slideCaption.textContent = `Placeholder slot: ${dayObj.img}`;
-  showModalImage(dayObj.img, `${trip.title} Day ${dayObj.day}`);
-  modal.classList.remove('hidden');
-}
-
-function closeModal() {
-  if (!modal) return;
-  modal.classList.add('hidden');
-  slideImg.onerror = null;
-  slideImg.src = '';
-  placeholderEl?.classList.add('hidden');
-}
-
-if (closeBtn) closeBtn.addEventListener('click', closeModal);
-if (modal) {
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-}
-
-// 3a. Render Point-to-Point Trip Lines & Day Placeholders from js/voyage-trips.js
-const yearColors = {
-  '2022': '#8c5828',
-  '2023': '#1f6feb',
-  '2024': '#2e7d32',
-  '2025': '#7b1fa2',
-  '2026': '#c59b47'
+const baseLayers = {
+  'Esri World Topo': esriTopo,
+  'OpenStreetMap': openStreetMap
 };
 
+const overlayLayers = {
+  'Photo Waypoints': photoLayer,
+  'Nautical Seamarks (OpenSeaMap)': seamarks
+};
+
+// Generate visually distinct colors per trip using golden-angle hue spacing
+function getTripColor(index, total) {
+  const hue = Math.round((index * 137.508) % 360);
+  const sat = index % 2 === 0 ? 68 : 58;
+  const light = total > 12 && index % 3 === 0 ? 38 : 48;
+  return `hsl(${hue}, ${sat}%, ${light}%)`;
+}
+
 const allBounds = [];
+const legendEl = document.getElementById('pnw-map-legend');
 
+// 2. Render Trip Waypoints (no connector lines; distinct color per trip)
 if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
-  voyageTrips.forEach((trip) => {
+  voyageTrips.forEach((trip, idx) => {
+    const color = getTripColor(idx, voyageTrips.length);
+    const tripLayer = L.layerGroup();
     const days = Array.isArray(trip.days) ? trip.days : [];
-    const latlngs = days.map((d) => d.coords).filter((c) => Array.isArray(c) && c.length === 2);
-    if (!latlngs.length) return;
 
-    const yr = (trip.startDate.match(/\b(20\d{2})\b/) || [])[1] || '2022';
-    const color = yearColors[yr] || '#8c5828';
-
-    const line = L.polyline(latlngs, {
-      color,
-      weight: 3,
-      opacity: 0.78,
-      dashArray: '5, 6'
-    }).addTo(tripRoutesLayer);
-
-    line.bindTooltip(
-      `<strong>${trip.title}</strong><br>${trip.startDate} (${days.length} days, crew ${trip.crewCount})`,
-      { sticky: true }
-    );
-
-    days.forEach((dayObj, idx) => {
+    days.forEach((dayObj) => {
       if (!Array.isArray(dayObj.coords) || dayObj.coords.length !== 2) return;
       allBounds.push(dayObj.coords);
 
-      const isEndpoint = idx === 0 || idx === days.length - 1;
-      const dayMarker = L.circleMarker(dayObj.coords, {
-        radius: isEndpoint ? 6 : 4.5,
-        fillColor: isEndpoint ? color : '#ffffff',
-        color,
-        weight: 2,
-        opacity: 0.95,
-        fillOpacity: 0.9
-      }).addTo(tripRoutesLayer);
+      const marker = L.circleMarker(dayObj.coords, {
+        radius: 6.5,
+        fillColor: color,
+        color: '#0f2336',
+        weight: 1.75,
+        opacity: 1,
+        fillOpacity: 0.92
+      }).addTo(tripLayer);
 
-      dayMarker.bindTooltip(
-        `<strong>${trip.title} — Day ${dayObj.day}</strong><br>Click for photo placeholder`,
+      marker.bindTooltip(
+        `<strong>${trip.title}</strong><br>Day ${dayObj.day} • ${trip.startDate}`,
         { direction: 'top' }
       );
-      dayMarker.on('click', () => openTripDayModal(trip, dayObj));
+      marker.on('click', () => openTripDayModal(trip, dayObj));
     });
+
+    tripLayer.addTo(map);
+    overlayLayers[trip.title] = tripLayer;
+
+    if (legendEl && days.length > 0) {
+      const item = document.createElement('span');
+      item.className = 'map-legend-item';
+      item.innerHTML = `<span class="map-legend-swatch" style="background:${color}"></span><span>${trip.title}</span>`;
+      legendEl.appendChild(item);
+    }
   });
 }
 
-// 3b. Render Geotagged Photo Markers from js/voyage-points.js
+// 3. Render Geotagged Photo Markers from js/voyage-points.js
 if (typeof voyagePoints !== 'undefined' && Array.isArray(voyagePoints)) {
   voyagePoints.forEach((point) => {
     if (!Array.isArray(point.coords) || point.coords.length !== 2) return;
     allBounds.push(point.coords);
 
     const marker = L.circleMarker(point.coords, {
-      radius: 7,
+      radius: 7.5,
       fillColor: '#0f2336',
-      color: '#c59b47',
-      weight: 2,
+      color: '#f8fafc',
+      weight: 2.25,
       opacity: 1,
       fillOpacity: 0.95
     }).addTo(photoLayer);
@@ -184,9 +104,12 @@ if (typeof voyagePoints !== 'undefined' && Array.isArray(voyagePoints)) {
   });
 }
 
+L.control.layers(baseLayers, overlayLayers, { collapsed: true }).addTo(map);
+
 if (allBounds.length > 0) {
-  map.fitBounds(allBounds, { padding: [30, 30], maxZoom: 11 });
+  map.fitBounds(allBounds, { padding: [24, 24], maxZoom: 11 });
 }
+requestAnimationFrame(() => map.invalidateSize());
 
 // 4. Maintenance Gallery Category Filter
 const filterBtns = document.querySelectorAll('.tab-btn');
