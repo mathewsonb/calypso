@@ -16,11 +16,8 @@ const seamarks = L.tileLayer(
   { attribution: '&copy; OpenSeaMap' }
 );
 
-const photoLayer = L.layerGroup();
-
 esriTopo.addTo(map);
 seamarks.addTo(map);
-photoLayer.addTo(map);
 
 const baseLayers = {
   'Esri World Topo': esriTopo,
@@ -28,11 +25,10 @@ const baseLayers = {
 };
 
 const overlayLayers = {
-  'Photo Waypoints': photoLayer,
   'Nautical Seamarks (OpenSeaMap)': seamarks
 };
 
-// 2. Modal Elements & Photo/Placeholder Helpers
+// 2. Modal Elements & Photo / Text-Only Waypoint Helpers
 const modal = document.getElementById('voyage-modal');
 const modalTitle = document.getElementById('modal-title');
 const modalDesc = document.getElementById('modal-desc');
@@ -41,6 +37,7 @@ const slideCaption = document.getElementById('slide-caption');
 const prevBtn = document.getElementById('prev-slide');
 const nextBtn = document.getElementById('next-slide');
 const closeBtn = document.getElementById('close-modal');
+const modalContentEl = modal?.querySelector('.modal-content');
 const stageEl = modal?.querySelector('.slideshow-stage');
 
 let placeholderEl = stageEl?.querySelector('.modal-placeholder');
@@ -50,74 +47,146 @@ if (stageEl && !placeholderEl) {
   stageEl.appendChild(placeholderEl);
 }
 
+let detailsEl = modalContentEl?.querySelector('.waypoint-details');
+if (modalContentEl && !detailsEl) {
+  detailsEl = document.createElement('dl');
+  detailsEl.className = 'waypoint-details hidden';
+  slideCaption?.insertAdjacentElement('beforebegin', detailsEl);
+}
+
 if (prevBtn) prevBtn.style.display = 'none';
 if (nextBtn) nextBtn.style.display = 'none';
 
-function showModalImage(src, altText, fallbackLabel) {
-  if (!slideImg) return;
+let modalRequestId = 0;
 
-  placeholderEl?.classList.add('hidden');
-  slideImg.classList.remove('hidden');
-  slideImg.alt = altText;
-
-  slideImg.onload = null;
-  slideImg.onerror = null;
-
-  const requestToken = `${Date.now()}-${Math.random()}`;
-  slideImg.dataset.requestToken = requestToken;
-
-  slideImg.onload = () => {
-    if (slideImg.dataset.requestToken !== requestToken) return;
-    placeholderEl?.classList.add('hidden');
-    slideImg.classList.remove('hidden');
-  };
-
-  slideImg.onerror = () => {
-    if (slideImg.dataset.requestToken !== requestToken) return;
-    console.warn('[Calypso Map] Failed to load image:', src);
-    slideImg.classList.add('hidden');
-    if (placeholderEl) {
-      placeholderEl.innerHTML = `<strong>${fallbackLabel || 'Photo Unavailable'}</strong><span>${src}</span>`;
-      placeholderEl.classList.remove('hidden');
-    }
-  };
-
-  slideImg.src = '';
-  slideImg.src = src;
+function buildWaypointDetails(trip, dayObj) {
+  const rows = [];
+  if (trip.departure) rows.push(['Departure', trip.departure]);
+  if (trip.destination) rows.push(['Destination', trip.destination]);
+  if (trip.startDate) rows.push(['Start Date', trip.startDate]);
+  if (trip.crewCount != null) rows.push(['Crew', String(trip.crewCount)]);
+  if (Array.isArray(dayObj.coords) && dayObj.coords.length === 2) {
+    rows.push(['Coordinates', `${dayObj.coords[0].toFixed(4)}°, ${dayObj.coords[1].toFixed(4)}°`]);
+  }
+  if (trip.engineHoursEnd != null) {
+    rows.push(['Engine Hours', `${trip.engineHoursStart ?? '?'}–${trip.engineHoursEnd}`]);
+  } else if (trip.engineHoursStart != null) {
+    rows.push(['Engine Hours', String(trip.engineHoursStart)]);
+  }
+  if (dayObj.notes) rows.push(['Log Notes', dayObj.notes]);
+  return rows;
 }
 
-function openPhotoModal(point) {
-  if (!modal) return;
-  modalTitle.textContent = `Voyage Photo (${point.year})`;
-  modalDesc.textContent = `${point.coords[0].toFixed(4)}°, ${point.coords[1].toFixed(4)}°`;
-  slideCaption.textContent = point.filename;
-  showModalImage(point.img, `${point.filename} (${point.year})`, point.filename);
-  modal.classList.remove('hidden');
+function renderWaypointDetails(trip, dayObj) {
+  if (!detailsEl) return;
+  const rows = buildWaypointDetails(trip, dayObj);
+  detailsEl.innerHTML = rows
+    .map(([label, value]) => `<div class="waypoint-row"><dt>${label}</dt><dd>${value}</dd></div>`)
+    .join('');
+}
+
+function showTextOnlyWaypoint(trip, dayObj, noteText) {
+  modalRequestId += 1;
+  stageEl?.classList.add('hidden');
+  stageEl?.classList.remove('is-tall-scroll');
+  placeholderEl?.classList.add('hidden');
+
+  if (slideImg) {
+    slideImg.onload = null;
+    slideImg.onerror = null;
+    slideImg.src = '';
+    slideImg.classList.add('hidden');
+  }
+
+  renderWaypointDetails(trip, dayObj);
+  detailsEl?.classList.remove('hidden');
+
+  if (slideCaption) {
+    slideCaption.textContent = noteText || 'Log entry only — no photo attached for this waypoint.';
+  }
 }
 
 function openTripDayModal(trip, dayObj) {
   if (!modal) return;
-  const hrs = trip.engineHoursEnd != null
-    ? ` • Engine hrs: ${trip.engineHoursStart ?? '?'}–${trip.engineHoursEnd}`
-    : (trip.engineHoursStart != null ? ` • Engine hrs: ${trip.engineHoursStart}` : '');
-  modalTitle.textContent = `${trip.title} — Day ${dayObj.day}`;
-  modalDesc.textContent = `${trip.startDate} • Crew: ${trip.crewCount} • ${dayObj.coords[0].toFixed(4)}°, ${dayObj.coords[1].toFixed(4)}°${hrs}`;
-  slideCaption.textContent = `Placeholder slot: ${dayObj.img}`;
-  showModalImage(dayObj.img, `${trip.title} Day ${dayObj.day}`, `Day ${dayObj.day} Placeholder`);
+
+  const metaParts = [];
+  if (trip.startDate) metaParts.push(trip.startDate);
+  if (trip.crewCount != null) metaParts.push(`Crew: ${trip.crewCount}`);
+  if (Array.isArray(dayObj.coords) && dayObj.coords.length === 2) {
+    metaParts.push(`${dayObj.coords[0].toFixed(4)}°, ${dayObj.coords[1].toFixed(4)}°`);
+  }
+  if (trip.engineHoursEnd != null) {
+    metaParts.push(`Engine hrs: ${trip.engineHoursStart ?? '?'}–${trip.engineHoursEnd}`);
+  } else if (trip.engineHoursStart != null) {
+    metaParts.push(`Engine hrs: ${trip.engineHoursStart}`);
+  }
+
+  modalTitle.textContent = trip.photoWaypoint
+    ? `${trip.title} (Photo Waypoint)`
+    : `${trip.title} — Day ${dayObj.day}`;
+  modalDesc.textContent = metaParts.join(' • ');
+
+  const hasImage = Boolean(dayObj.img) && dayObj.placeholder !== true;
+  if (!hasImage) {
+    showTextOnlyWaypoint(trip, dayObj, 'Log entry only — no photo attached for this waypoint.');
+    modal.classList.remove('hidden');
+    return;
+  }
+
+  detailsEl?.classList.add('hidden');
+  stageEl?.classList.remove('hidden');
+  placeholderEl?.classList.add('hidden');
+
+  const reqId = ++modalRequestId;
+  if (slideImg) {
+    slideImg.classList.remove('hidden');
+    slideImg.alt = `${trip.title} Day ${dayObj.day}`;
+    slideImg.onload = null;
+    slideImg.onerror = null;
+
+    slideImg.onload = () => {
+      if (reqId !== modalRequestId) return;
+      placeholderEl?.classList.add('hidden');
+      slideImg.classList.remove('hidden');
+
+      const ratio = slideImg.naturalWidth
+        ? slideImg.naturalHeight / slideImg.naturalWidth
+        : 1;
+      stageEl?.classList.toggle('is-tall-scroll', ratio > 1.75);
+
+      if (slideCaption) {
+        const yearNote = dayObj.photoYear ? ` (${dayObj.photoYear})` : '';
+        slideCaption.textContent = dayObj.photoFilename
+          ? `${dayObj.photoFilename}${yearNote}`
+          : dayObj.img;
+      }
+    };
+
+    slideImg.onerror = () => {
+      if (reqId !== modalRequestId) return;
+      console.warn('[Calypso Map] Photo missing, falling back to text-only:', dayObj.img);
+      showTextOnlyWaypoint(trip, dayObj, 'Photo file not found — showing waypoint log details.');
+    };
+
+    slideImg.src = dayObj.img;
+  }
+
   modal.classList.remove('hidden');
 }
 
 function closeModal() {
   if (!modal) return;
   modal.classList.add('hidden');
+  modalRequestId += 1;
+  stageEl?.classList.remove('hidden', 'is-tall-scroll');
+  detailsEl?.classList.add('hidden');
+  placeholderEl?.classList.add('hidden');
   if (slideImg) {
     slideImg.onload = null;
     slideImg.onerror = null;
-    slideImg.dataset.requestToken = '';
     slideImg.src = '';
     slideImg.classList.remove('hidden');
   }
-  placeholderEl?.classList.add('hidden');
 }
 
 closeBtn?.addEventListener('click', closeModal);
@@ -159,47 +228,30 @@ if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
       if (!Array.isArray(dayObj.coords) || dayObj.coords.length !== 2) return;
       allBounds.push(dayObj.coords);
 
+      const isPhoto = dayObj.placeholder === false || Boolean(trip.photoWaypoint);
       const marker = L.circleMarker(dayObj.coords, {
-        radius: 6.5,
-        fillColor: color,
-        color: '#0f2336',
-        weight: 1.75,
+        radius: isPhoto ? 7.5 : 6.5,
+        fillColor: isPhoto ? '#0f2336' : color,
+        color: isPhoto ? '#f8fafc' : '#0f2336',
+        weight: isPhoto ? 2.25 : 1.75,
         opacity: 1,
-        fillOpacity: 0.92
+        fillOpacity: 0.94
       }).addTo(tripLayer);
 
-      marker.bindTooltip(
-        `<strong>${trip.title}</strong><br>Day ${dayObj.day} • ${trip.startDate}`,
-        { direction: 'top' }
-      );
-      marker.on('click', () => openTripDayModal(trip, dayObj));
+      const tooltipText = trip.photoWaypoint
+        ? `<strong>${trip.title}</strong><br>${dayObj.photoFilename || 'Photo Waypoint'}`
+        : `<strong>${trip.title}</strong><br>Day ${dayObj.day} • ${trip.startDate}`;
+
+      marker.bindTooltip(tooltipText, { direction: 'top' });
+      marker.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        openTripDayModal(trip, dayObj);
+      });
     });
 
     tripLayer.addTo(map);
     const label = uniqueLayerLabel(trip.title || `Trip ${idx + 1}`, overlayLayers);
     overlayLayers[label] = tripLayer;
-  });
-}
-
-// 4. Render Geotagged Photo Markers from js/voyage-points.js
-if (typeof voyagePoints !== 'undefined' && Array.isArray(voyagePoints)) {
-  voyagePoints.forEach((point) => {
-    if (!Array.isArray(point.coords) || point.coords.length !== 2) return;
-    allBounds.push(point.coords);
-
-    const marker = L.circleMarker(point.coords, {
-      radius: 7.5,
-      fillColor: '#0f2336',
-      color: '#f8fafc',
-      weight: 2.25,
-      opacity: 1,
-      fillOpacity: 0.95
-    }).addTo(photoLayer);
-
-    marker.bindTooltip(`<strong>${point.year}</strong><br>${point.filename}`, {
-      direction: 'top'
-    });
-    marker.on('click', () => openPhotoModal(point));
   });
 }
 
