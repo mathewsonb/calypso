@@ -195,7 +195,7 @@ const voyageTrips = [
   {
     "tripId": 2,
     "startDate": "24 September, 2022",
-    "title": "First Niece Trip, Hoping to Sail, 2022",
+    "title": "Overnight to Gig Harbor, 2022",
     "departure": "Tacoma, WA, US",
     "destination": "Gig Harbor, WA, US",
     "crewCount": 6,
@@ -225,7 +225,7 @@ const voyageTrips = [
   {
     "tripId": 3,
     "startDate": "07 October, 2022",
-    "title": "Pleasure, 2022",
+    "title": "Pleasure Cruise, 2022",
     "departure": "Tacoma, WA, US",
     "destination": "South Sound (Penrose Point?)",
     "crewCount": 5,
@@ -306,7 +306,7 @@ const voyageTrips = [
   {
     "tripId": 6,
     "startDate": "14 April, 2023",
-    "title": "Ben\u2019s Birthday Sail, 2023",
+    "title": "Birthday Sail, 2023",
     "departure": "Tacoma, WA, US",
     "destination": "Tacoma, WA, US",
     "crewCount": 5,
@@ -327,7 +327,7 @@ const voyageTrips = [
   {
     "tripId": 7,
     "startDate": "26 April, 2023",
-    "title": "Pleasure, 2023",
+    "title": "Pleasure Cruise, 2023",
     "departure": "Tacoma, WA, US",
     "destination": "Port Blakeley Harbor, WA, US",
     "crewCount": 6,
@@ -366,7 +366,7 @@ const voyageTrips = [
   {
     "tripId": 8,
     "startDate": "11 May, 2023",
-    "title": "Pleasure, Birthday Cruise, NYCE Opening Day Events, 2023",
+    "title": "NYCE Opening Day Events, 2023",
     "departure": "Tacoma, WA, US",
     "destination": "North (Eagle Harbor or Kingston)",
     "crewCount": 5,
@@ -396,7 +396,7 @@ const voyageTrips = [
   {
     "tripId": 9,
     "startDate": "24 June, 2023",
-    "title": "Summer Cruise (Part I), 2023",
+    "title": "Summer Cruise, 2023",
     "departure": "Tacoma, WA, US",
     "destination": "Blakely Harbor, WA, US",
     "crewCount": 7,
@@ -612,7 +612,7 @@ const voyageTrips = [
   {
     "tripId": 12,
     "startDate": "14 December, 2023",
-    "title": "Pleasure, Christmas Decorations, 2023",
+    "title": "Christmas Decorations, 2023",
     "departure": "Tacoma, WA, US",
     "destination": "Gig Harbor, WA, US",
     "crewCount": 5,
@@ -663,7 +663,7 @@ const voyageTrips = [
   {
     "tripId": 14,
     "startDate": "18 May, 2024",
-    "title": "Scott\u2019s Birthday Cruise, 2024",
+    "title": "Birthday Cruise, 2024",
     "departure": "Tacoma, WA, US",
     "destination": "Gig Harbor, WA, US",
     "crewCount": 4,
@@ -684,7 +684,7 @@ const voyageTrips = [
   {
     "tripId": 15,
     "startDate": "20 June, 2024",
-    "title": "Anniversary Cruise (Wedding), 15 Years of Bliss, 2024",
+    "title": "Anniversary Cruise, 2024",
     "departure": "Tacoma, WA, US",
     "destination": "Gig Harbor, WA, US",
     "crewCount": 4,
@@ -705,7 +705,7 @@ const voyageTrips = [
   {
     "tripId": 16,
     "startDate": "31 July, 2024",
-    "title": "Summer Cruise, Around Bainbridge Isl., 2024",
+    "title": "Summer Cruise, 2024",
     "departure": "Tacoma, WA, US",
     "destination": "Northbound",
     "crewCount": 5,
@@ -816,7 +816,7 @@ const voyageTrips = [
   {
     "tripId": 20,
     "startDate": "13 May, 2025",
-    "title": "Scott\u2019s Birthday Cruise, 2025",
+    "title": "Birthday Cruise, 2025",
     "departure": "Tacoma, WA, US",
     "destination": "Gig Harbor, WA, US",
     "crewCount": 4,
@@ -837,7 +837,7 @@ const voyageTrips = [
   {
     "tripId": 21,
     "startDate": "15 July, 2025",
-    "title": "Pleasure, 2025",
+    "title": "Pleasure Cruise, 2025",
     "departure": "Tacoma, WA, US",
     "destination": "Blakeley Harbor, WA, US",
     "crewCount": 5,
