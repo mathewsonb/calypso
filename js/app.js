@@ -135,7 +135,7 @@ if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
     }).addTo(tripRoutesLayer);
 
     line.bindTooltip(
-      `<strong>Trip ${trip.tripId}: ${trip.title}</strong><br>${trip.startDate} (${days.length} days, crew ${trip.crewCount})`,
+      `<strong>${trip.title}</strong><br>${trip.startDate} (${days.length} days, crew ${trip.crewCount})`,
       { sticky: true }
     );
 
@@ -154,7 +154,7 @@ if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
       }).addTo(tripRoutesLayer);
 
       dayMarker.bindTooltip(
-        `<strong>Trip ${trip.tripId} — Day ${dayObj.day}</strong><br>Click for photo placeholder`,
+        `<strong>${trip.title} — Day ${dayObj.day}</strong><br>Click for photo placeholder`,
         { direction: 'top' }
       );
       dayMarker.on('click', () => openTripDayModal(trip, dayObj));
