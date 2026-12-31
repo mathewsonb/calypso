@@ -56,31 +56,89 @@ nav a:hover { color: var(--brass); }
   width: 100%; height: 100%; object-fit: cover;
   animation: calypsoArrive 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
 @keyframes calypsoArrive {
-  0% { opacity: 0; transform: scale(1.12) translateX(-25px); filter: blur(4px); }
-  100% { opacity: 0.72; transform: scale(1) translateX(0); filter: blur(0); }
+  0% { opacity: 0; transform: scale(1.12) translateX(-25px); filter: blur(4px) brightness(1.06) contrast(1.05); }
+  100% { opacity: 0.96; transform: scale(1) translateX(0); filter: blur(0) brightness(1.06) contrast(1.05); }
 }
+
 .hero-overlay {
   position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(15,35,54,0.35), rgba(15,35,54,0.85));
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 35, 54, 0.14),
+    rgba(15, 35, 54, 0.58)
+  );
 }
+
 .hero-content {
-  position: relative; z-index: 2; max-width: 760px; padding: 2rem;
-  opacity: 0; animation: textReveal 1.4s ease-out 0.9s forwards;
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  padding: 2.5rem 3rem;
+  opacity: 0;
+  animation: textReveal 1.4s ease-out 0.9s forwards;
+  text-shadow: 0 2px 14px rgba(10, 22, 34, 0.75);
+  isolation: isolate;
 }
+
+.hero-content::before {
+  content: "";
+  position: absolute;
+  inset: -28px -44px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 33, 39, 0.72) 0%,
+    rgba(28, 33, 39, 0.46) 52%,
+    rgba(28, 33, 39, 0) 76%
+  );
+  filter: blur(40px);
+  pointer-events: none;
+}
+
 @keyframes textReveal {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .eyebrow {
-  font-family: 'Inter', sans-serif; text-transform: uppercase;
-  letter-spacing: 0.18em; font-size: 0.8rem; color: var(--brass); margin-bottom: 0.5rem;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f3d28a;
+  margin-bottom: 0.55rem;
+  /* -webkit-text-stroke: 0.6px rgba(10, 18, 26, 0.9); */
+  text-shadow:
+    -1px -1px 0 rgba(10, 18, 26, 0.95),
+     1px -1px 0 rgba(10, 18, 26, 0.95),
+    -1px  1px 0 rgba(10, 18, 26, 0.95),
+     1px  1px 0 rgba(10, 18, 26, 0.95),
+     0 3px 10px rgba(0, 0, 0, 0.75);
 }
 .hero-content h1 { color: #fff; font-size: clamp(3rem, 6vw, 4.8rem); margin-bottom: 1rem; }
 .hero-summary { font-size: 1.15rem; color: #eef2f6; margin-bottom: 2rem; }
 .scroll-cue {
-  color: var(--brass); text-decoration: none; font-family: 'Inter', sans-serif;
-  font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase;
+  display: inline-block;
+  color: #f3d28a;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  /* -webkit-text-stroke: 0.6px rgba(10, 18, 26, 0.9); */
+  text-shadow:
+    -1px -1px 0 rgba(10, 18, 26, 0.95),
+     1px -1px 0 rgba(10, 18, 26, 0.95),
+    -1px  1px 0 rgba(10, 18, 26, 0.95),
+     1px  1px 0 rgba(10, 18, 26, 0.95),
+     0 3px 10px rgba(0, 0, 0, 0.75);
+}
+.scroll-cue:hover {
+  color: #fff;
 }
 
 /* Layout & Sections */
@@ -126,7 +184,7 @@ nav a:hover { color: var(--brass); }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;
 }
 .gallery-item { background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-.gallery-item img { width: 100%; height: 220px; object-fit: cover; display: block; }
+.gallery-item img { width: 100%; height: 220px; object-fit: contain; display: block; }
 .gallery-item figcaption { padding: 1rem; font-size: 0.9rem; color: var(--text-muted); }
 
 /* Documents & Video */
@@ -261,7 +319,7 @@ input, select, textarea {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   border: 0;
 }
 
@@ -345,7 +403,7 @@ input, select, textarea {
 .walk-thumb img {
   width: 100%;
   height: 76px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 4px;
 }
 
