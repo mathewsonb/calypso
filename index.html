@@ -84,7 +84,7 @@
     </div>
   </section>
 
-  <!-- 3a. Interactive PNW Voyage Map (Olympia to Alaska) -->
+  <!-- 3a. Interactive PNW Voyage Map (Puget Sound to BC) -->
   <section id="voyages" class="section bg-slate">
     <div class="container">
       <div class="section-header">
@@ -92,7 +92,6 @@
         <p>Click any waypoint along the Inside Passage to view photographs and log notes from that voyage.</p>
       </div>
       <div id="pnw-map" class="map-frame"></div>
-      <div id="pnw-map-legend" class="map-legend" aria-label="Trip color legend"></div>
     </div>
   </section>
 
@@ -266,15 +265,15 @@
   </section>
 
   <!-- Voyage Slideshow Modal -->
-  <div id="voyage-modal" class="modal hidden">
+  <div id="voyage-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-content">
-      <button id="close-modal" class="close-btn">&times;</button>
+      <button type="button" id="close-modal" class="close-btn" aria-label="Close modal">&times;</button>
       <h3 id="modal-title">Voyage Title</h3>
       <p id="modal-desc" class="modal-subtitle"></p>
       <div class="slideshow-stage">
-        <button id="prev-slide" class="slide-nav">&#10094;</button>
+        <button type="button" id="prev-slide" class="slide-nav" aria-label="Previous slide">&#10094;</button>
         <img id="slide-image" src="" alt="Voyage photo" />
-        <button id="next-slide" class="slide-nav">&#10095;</button>
+        <button type="button" id="next-slide" class="slide-nav" aria-label="Next slide">&#10095;</button>
       </div>
       <p id="slide-caption" class="slide-caption"></p>
     </div>

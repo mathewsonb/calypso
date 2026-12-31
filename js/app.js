@@ -32,7 +32,105 @@ const overlayLayers = {
   'Nautical Seamarks (OpenSeaMap)': seamarks
 };
 
-// Generate visually distinct colors per trip using golden-angle hue spacing
+// 2. Modal Elements & Photo/Placeholder Helpers
+const modal = document.getElementById('voyage-modal');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const slideImg = document.getElementById('slide-image');
+const slideCaption = document.getElementById('slide-caption');
+const prevBtn = document.getElementById('prev-slide');
+const nextBtn = document.getElementById('next-slide');
+const closeBtn = document.getElementById('close-modal');
+const stageEl = modal?.querySelector('.slideshow-stage');
+
+let placeholderEl = stageEl?.querySelector('.modal-placeholder');
+if (stageEl && !placeholderEl) {
+  placeholderEl = document.createElement('div');
+  placeholderEl.className = 'modal-placeholder hidden';
+  stageEl.appendChild(placeholderEl);
+}
+
+if (prevBtn) prevBtn.style.display = 'none';
+if (nextBtn) nextBtn.style.display = 'none';
+
+function showModalImage(src, altText, fallbackLabel) {
+  if (!slideImg) return;
+
+  placeholderEl?.classList.add('hidden');
+  slideImg.classList.remove('hidden');
+  slideImg.alt = altText;
+
+  slideImg.onload = null;
+  slideImg.onerror = null;
+
+  const requestToken = `${Date.now()}-${Math.random()}`;
+  slideImg.dataset.requestToken = requestToken;
+
+  slideImg.onload = () => {
+    if (slideImg.dataset.requestToken !== requestToken) return;
+    placeholderEl?.classList.add('hidden');
+    slideImg.classList.remove('hidden');
+  };
+
+  slideImg.onerror = () => {
+    if (slideImg.dataset.requestToken !== requestToken) return;
+    console.warn('[Calypso Map] Failed to load image:', src);
+    slideImg.classList.add('hidden');
+    if (placeholderEl) {
+      placeholderEl.innerHTML = `<strong>${fallbackLabel || 'Photo Unavailable'}</strong><span>${src}</span>`;
+      placeholderEl.classList.remove('hidden');
+    }
+  };
+
+  slideImg.src = '';
+  slideImg.src = src;
+}
+
+function openPhotoModal(point) {
+  if (!modal) return;
+  modalTitle.textContent = `Voyage Photo (${point.year})`;
+  modalDesc.textContent = `${point.coords[0].toFixed(4)}°, ${point.coords[1].toFixed(4)}°`;
+  slideCaption.textContent = point.filename;
+  showModalImage(point.img, `${point.filename} (${point.year})`, point.filename);
+  modal.classList.remove('hidden');
+}
+
+function openTripDayModal(trip, dayObj) {
+  if (!modal) return;
+  const hrs = trip.engineHoursEnd != null
+    ? ` • Engine hrs: ${trip.engineHoursStart ?? '?'}–${trip.engineHoursEnd}`
+    : (trip.engineHoursStart != null ? ` • Engine hrs: ${trip.engineHoursStart}` : '');
+  modalTitle.textContent = `${trip.title} — Day ${dayObj.day}`;
+  modalDesc.textContent = `${trip.startDate} • Crew: ${trip.crewCount} • ${dayObj.coords[0].toFixed(4)}°, ${dayObj.coords[1].toFixed(4)}°${hrs}`;
+  slideCaption.textContent = `Placeholder slot: ${dayObj.img}`;
+  showModalImage(dayObj.img, `${trip.title} Day ${dayObj.day}`, `Day ${dayObj.day} Placeholder`);
+  modal.classList.remove('hidden');
+}
+
+function closeModal() {
+  if (!modal) return;
+  modal.classList.add('hidden');
+  if (slideImg) {
+    slideImg.onload = null;
+    slideImg.onerror = null;
+    slideImg.dataset.requestToken = '';
+    slideImg.src = '';
+    slideImg.classList.remove('hidden');
+  }
+  placeholderEl?.classList.add('hidden');
+}
+
+closeBtn?.addEventListener('click', closeModal);
+modal?.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+    closeModal();
+  }
+});
+
+// 3. Generate visually distinct colors per trip (no connector lines)
 function getTripColor(index, total) {
   const hue = Math.round((index * 137.508) % 360);
   const sat = index % 2 === 0 ? 68 : 58;
@@ -40,10 +138,17 @@ function getTripColor(index, total) {
   return `hsl(${hue}, ${sat}%, ${light}%)`;
 }
 
-const allBounds = [];
-const legendEl = document.getElementById('pnw-map-legend');
+function uniqueLayerLabel(baseLabel, layersObj) {
+  if (!Object.prototype.hasOwnProperty.call(layersObj, baseLabel)) return baseLabel;
+  let n = 2;
+  while (Object.prototype.hasOwnProperty.call(layersObj, `${baseLabel} (${n})`)) {
+    n += 1;
+  }
+  return `${baseLabel} (${n})`;
+}
 
-// 2. Render Trip Waypoints (no connector lines; distinct color per trip)
+const allBounds = [];
+
 if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
   voyageTrips.forEach((trip, idx) => {
     const color = getTripColor(idx, voyageTrips.length);
@@ -71,18 +176,12 @@ if (typeof voyageTrips !== 'undefined' && Array.isArray(voyageTrips)) {
     });
 
     tripLayer.addTo(map);
-    overlayLayers[trip.title] = tripLayer;
-
-    if (legendEl && days.length > 0) {
-      const item = document.createElement('span');
-      item.className = 'map-legend-item';
-      item.innerHTML = `<span class="map-legend-swatch" style="background:${color}"></span><span>${trip.title}</span>`;
-      legendEl.appendChild(item);
-    }
+    const label = uniqueLayerLabel(trip.title || `Trip ${idx + 1}`, overlayLayers);
+    overlayLayers[label] = tripLayer;
   });
 }
 
-// 3. Render Geotagged Photo Markers from js/voyage-points.js
+// 4. Render Geotagged Photo Markers from js/voyage-points.js
 if (typeof voyagePoints !== 'undefined' && Array.isArray(voyagePoints)) {
   voyagePoints.forEach((point) => {
     if (!Array.isArray(point.coords) || point.coords.length !== 2) return;
@@ -111,27 +210,23 @@ if (allBounds.length > 0) {
 }
 requestAnimationFrame(() => map.invalidateSize());
 
-// 4. Maintenance Gallery Category Filter
-const filterBtns = document.querySelectorAll('.tab-btn');
-const galleryItems = document.querySelectorAll('.gallery-item');
+// 5. Maintenance Gallery Category Filter (scoped to #pedigree)
+const filterBtns = document.querySelectorAll('#pedigree .tab-btn');
+const galleryItems = document.querySelectorAll('#maintenance-gallery .gallery-item');
 
-filterBtns.forEach(btn => {
+filterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
+    filterBtns.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     const filter = btn.dataset.filter;
 
-    galleryItems.forEach(item => {
-      if (filter === 'all' || item.dataset.category === filter) {
-        item.style.display = 'block';
-      } else {
-        item.style.display = 'none';
-      }
+    galleryItems.forEach((item) => {
+      item.style.display = (filter === 'all' || item.dataset.category === filter) ? 'block' : 'none';
     });
   });
 });
 
-// 5. Inline Web3Forms Submission Handler
+// 6. Inline Web3Forms Submission Handler
 const inquiryForm = document.getElementById('calypso-inquiry-form');
 const inquiryStatus = document.getElementById('inquiry-status');
 
@@ -168,7 +263,7 @@ if (inquiryForm && inquiryStatus) {
   });
 }
 
-// 6. Buyer Walkaround Slideshow
+// 7. Buyer Walkaround Slideshow
 (function initWalkaround() {
   const section = document.getElementById('walkaround');
   const slot = document.getElementById('walk-media-slot');
