@@ -69,12 +69,12 @@ const walkaroundItems = [
   {
     title: 'Interior View',
     src: 'assets/walkaround/Salon and Galley Looking Aft.jpeg',
-    caption: 'Full galley opening into the roomy, warm salon that can comfortably seat six people.'
+    caption: 'Full galley opening into the roomy, warm salon that can comfortably seat more than six people.'
   },
   {
     title: 'Salon',
     src: 'assets/walkaround/Salon View Looking Aft.jpeg',
-    caption: 'View of the salon, showing warm brightwork, keel-stepped mast, diesel heater, all illuminated and spacious.'
+    caption: 'View of the salon, showing warm brightwork, classic brass accents, and the efficient diesel heater - all illuminated and spacious.'
   },
   {
     title: 'Stern Berth',
